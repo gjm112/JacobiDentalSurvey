@@ -806,9 +806,27 @@ cleft_no_interaction <- glm(cleft_response ~ cleft_center + program, family = "b
 
 #Not really enough data to fit the interaction effect model.
 cleft_program %>% group_by(cleft_center, program) %>% summarize(n = n())
+
+library(emmeans)
+
+m <- glm(cleft_response ~ cleft_center + program, family = "binomial", data = cleft_program)
+
+emm <- emmeans(m, ~ program)
+
+cleft_program$program <- factor(cleft_program$program, levels = c("Hospital-based", "University", "Combination (University + Hospital)"))
+
+cleft_glm_refit <- glm(cleft_response ~ cleft_center + program, family = "binomial", data = cleft_program)
+
+# pairs(emm, type = "response")
+# 
+# confint(pairs(emm, type = "response"))$odds.ratio
 ```
 
-For this analysis, we performed a logistic regression model to predict Yes/No in question 2 as a function of Q11 and Q12.  We see from this model summary in Table 1 (above) that we have one parameter that is significant (being at a hospital-based program).  This means that relative to the baseline, which is a Combination (University + Hospital), someone in a Hospital based program is much less likely to answer Yes to Question 2. The coefficient estimate for hospital-based programs is `r coef(cleft_no_interaction)["programHospital-based"]`, which means that if a resident is in a hospital-based program, the odds of them wanting to continue into cleft care are `r 1/exp(coef(cleft_no_interaction)["programHospital-based"])` (95% CI: `r round(1/exp(confint(cleft_glm))[3,c(2,1)],2)`) times lower relative to the odds of a resident in a hybrid program.  (Note: Odds ratio is computed as follows: $e^{1.591} =  4.909$)
+For this analysis, we performed a logistic regression model to predict Yes/No in question 2 as a function of Q11 and Q12.  We see from this model summary in Table 1 (below) that we have one parameter that is significant (being at a hospital-based program).  This means that relative to the baseline, which is a Combination (University + Hospital), someone in a Hospital based program is much less likely to answer Yes to Question 2. The coefficient estimate for hospital-based programs is `r coef(cleft_no_interaction)["programHospital-based"]`, which means that if a resident is in a hospital-based program, the odds of them wanting to continue into cleft care are `r 1/exp(coef(cleft_no_interaction)["programHospital-based"])` (95% CI: `r round(1/exp(confint(cleft_glm))[3,c(2,1)],2)`) times lower relative to the odds of a resident in a hybrid program.  (Note: Odds ratio is computed as follows: $e^{1.591} =  4.909$)
+
+Comparison of Hospital-Based Programs to University Based Programs using odds ratio:
+
+If a resident is in a university program, the odds of them wanting to continue into cleft care are `r 1/confint(pairs(emm, type = "response"))$odds.ratio[3]` (95% CI: `r round(c(1/confint(pairs(emm, type = "response"))$asymp.UCL[3], 1/confint(pairs(emm, type = "response"))$asymp.LCL[3]), 2)`) times higher relative to the odds of a resident in a hospital-based program. By treating the baseline for the logistic regression model as a hospital-based program, we can see that the odds ratio is $e^{1.866} = 6.4624$ as confirmed in the model summary below, and the estimate has a p-value of 0.1210. Additionally, we confirm the previous model's results by noticing the estimate for term "Program (Combination) being significant with the same value (1.591) (this time, positive) as the previous model. This means that 
 
 We then added an interaction term between having a cleft center and program to see if there was an additional factor driving the significance, but when adding the term in, the model found no significant coefficient estimates. The number of observation for certain combination of cleft center by program are very small, making an interaction effect difficult to estimate (For instance, there are only 2 respondents who reported a combination program and no cleft center. The model summary is reported below.
 
@@ -834,6 +852,22 @@ modelsummary(models = list(cleft_no_interaction),
     bootstrap_class = "table caption-top"
   )
 
+modelsummary(models = list(cleft_glm_refit),
+             stars = T,
+             gof_omit = ".",
+             shape = term ~ model + statistic,
+             coef_map = c("(Intercept)" = "Intercept",
+                          "cleft_centerYes"  = "Cleft Center (Yes)" ,
+                          "programUniversity" =  "Program (University)",
+                          "programCombination (University + Hospital)" = "Program (Combination)")
+             ,
+             title = "Model with Hospital-based program and no cleft center baseline"
+) %>% style_tt(
+  align = "c",
+  fontsize = 0.9,
+  bootstrap_class = "table caption-top"
+)
+
 modelsummary(models = list(cleft_glm),
              stars = T,
              gof_omit = ".",
@@ -844,7 +878,7 @@ modelsummary(models = list(cleft_glm),
                           "programUniversity" =  "Program (University)",
                           "cleft_centerYes:programHospital-based" = "Cleft Center (Yes) & Program (Hospital Based)",
                           "cleft_centerYes:programUniversity" = "Cleft Center (Yes) & Program (University)"
-             ), 
+             ),
              title = "Predicting Desired Involvement in Cleft Care with Interaction Between Cleft Center and Program"
 ) %>% style_tt(
   align = "c",
