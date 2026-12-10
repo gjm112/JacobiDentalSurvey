@@ -174,7 +174,7 @@ m_coalesced$Q1 <- factor(m_coalesced$Q1, levels = c("Less than 25", "25-34", "35
 
 m_coalesced$Q3 <- factor(m_coalesced$Q3, levels = c("First year resident","Second year resident","Third year resident","Less than 5 years", "5–10 years","11-15 years", "16-20 years", "21-25 years", "26+ years"))
 
-cats8 <- c("Uncomfortable","Somewhat uncomfortable","Neither comfortable nor uncomfortable","Somewhat comfortable")
+cats8 <- c("Uncomfortable","Somewhat uncomfortable","Neither comfortable nor uncomfortable","Somewhat comfortable", "Comfortable")
 
 m_coalesced$Q8a <- factor(m_coalesced$Q8a, levels = cats8)
 m_coalesced$Q8b <- factor(m_coalesced$Q8b, levels = cats8)
@@ -212,8 +212,11 @@ m_q_names <- c("age", "setting", "years_practice", "gender", "res_program_type",
 
 colnames(m_coalesced) <- m_q_names
 
+m_coalesced[,c("comf_rec_cigarettes", "comf_rec_vaping", "comf_rec_marijuana", "comf_rec_alcohol", "comf_rec_nic_pouch", "comf_dif_substance", "comf_id_lesions", "comf_det_biopsy", "comf_counseling", "comf_communicating", "comf_know_guidelines", "age_begin_screening", "age_provide_guidance", "aapd_know_policies", "aapd_begin_guidance", "aapd_consider_lesions")] <- sapply(m_coalesced[,c("comf_rec_cigarettes", "comf_rec_vaping", "comf_rec_marijuana", "comf_rec_alcohol", "comf_rec_nic_pouch", "comf_dif_substance", "comf_id_lesions", "comf_det_biopsy", "comf_counseling", "comf_communicating", "comf_know_guidelines", "age_begin_screening", "age_provide_guidance", "aapd_know_policies", "aapd_begin_guidance", "aapd_consider_lesions")], as.numeric)
+
 m_res_coalesced <- m_coalesced %>% filter(role == "Resident")
 m_dir_coalesced <- m_coalesced %>% filter(role == "Dentist")
+
 ```
 
 # Table 1 --- Directors
@@ -242,29 +245,33 @@ table1::t1kable(tab1_dir4)  %>%
   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 ```
 
-# Table 1 --- Directors
+# Table 1 --- Residents 
 
-# Summary Statistics
+```{r}
+form_res1 <- reformulate(paste0(colnames(m_res_coalesced)[c(1:4,6,8:9)]))
+tab1_res1 <- table1(form_res1 , data = m_res_coalesced[,c(1:4,6,8:9)])
+table1::t1kable(tab1_res1)  %>% 
+  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 
-## Resident Demographics
+form_res2 <- reformulate(colnames(m_res_coalesced[,10:17]))
+tab1_res2 <- table1(form_res2 , data = m_res_coalesced[,c(10:17)])
+table1::t1kable(tab1_res2)  %>%
+kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 
-```{r, echo = FALSE, message = FALSE}
+form_res3 <- reformulate(colnames(m_res_coalesced[,18:25]))
+tab1_res3 <- table1(form_res3 , data = m_res_coalesced[,c(18:25)])
+table1::t1kable(tab1_res3)  %>%
+  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 
-m_res_coalesced %>% ggplot(aes(x = age,fill = age)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Age")
-
-m_res_coalesced %>% ggplot(aes(x = res_program_type,fill = res_program_type)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Program")
-
-m_res_coalesced %>% ggplot(aes(x = years_practice,fill = years_practice)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residency Year")
-
-m_res_coalesced %>% ggplot(aes(x = gender,fill = gender)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Gender")
-
-m_res_coalesced <- m_res_coalesced %>%
-  mutate(region_res = str_trim(str_extract(region_res, "^[^(]+")))
-
-m_res_coalesced %>% ggplot(aes(x = region_res, fill = region_res)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Region")
+form_res4 <- reformulate(colnames(m_res_coalesced[,26:32]))
+tab1_res4 <- table1(form_res4 , data = m_res_coalesced[,c(26:35)])
+table1::t1kable(tab1_res4)  %>%
+  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 ```
 
-## Dentist Demographics
+# Summary Statistics 
+
+## Dentist Demographic Visualizations
 
 ```{r, echo = FALSE}
 
@@ -282,9 +289,49 @@ m_dir_coalesced <- m_dir_coalesced %>%
 m_dir_coalesced %>% ggplot(aes(x = region_current,fill = region_current)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Dentist Region")
 ```
 
-# Significant Findings
+## Resident Demographic Visualizations
 
-\*\*\* Adjust Confidence Intervals? \*\*\*
+```{r, echo = FALSE, message = FALSE}
+
+m_res_coalesced %>% ggplot(aes(x = age,fill = age)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Age")
+
+m_res_coalesced %>% ggplot(aes(x = res_program_type,fill = res_program_type)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Program")
+
+m_res_coalesced %>% ggplot(aes(x = years_practice,fill = years_practice)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residency Year")
+
+m_res_coalesced %>% ggplot(aes(x = gender,fill = gender)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Gender")
+
+m_res_coalesced <- m_res_coalesced %>%
+  mutate(region_res = str_trim(str_extract(region_res, "^[^(]+")))
+
+m_res_coalesced %>% ggplot(aes(x = region_res, fill = region_res)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Region")
+```
+
+# Logistic Regression 
+
+We created a logistic regression model to determine whether familiarity with AAPD guidelines (Q12) and resident versus practicing dentist status are independently associated with screening frequency (Q9).
+
+```{r}
+m_coalesced %>% group_by(freq_substance_screening, role, aapd_know_policies) %>% summarize(n())
+
+cleft_glm <- glm(freq_substance_screening ~ role + aapd_know_policies, family = "binomial", data = m_coalesced)
+
+cleft_glm_int <- glm(freq_substance_screening ~ role + aapd_know_policies + role * aapd_know_policies, family = "binomial", data = m_coalesced)
+
+library(emmeans)
+
+m <- glm(freq_substance_screening ~ role + aapd_know_policies, family = "binomial", data = m_coalesced)
+
+emm <- emmeans(m, ~ aapd_know_policies)
+
+pairs(emm, type = "response")
+
+confint(pairs(emm, type = "response"))
+
+```
+
+
+# Significant Findings
 
 Below are several tables outlining each of the categories of analysis requested.
 
