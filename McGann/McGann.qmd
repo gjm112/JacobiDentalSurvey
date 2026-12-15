@@ -8,6 +8,7 @@ date: "October 27, 2026"
 editor: visual
 format: 
   pdf:
+    keep-tex: TRUE
     include-in-header:
       text: |
         \usepackage{authblk}
@@ -168,7 +169,7 @@ m_coalesced <- m_coalesced %>%
         na.rm = TRUE
       )
     )
-  ) %>% mutate(score = as.factor(score))
+  ) %>% mutate(score = as.numeric(score))
 
 m_coalesced$Q1 <- factor(m_coalesced$Q1, levels = c("Less than 25", "25-34", "35-44", "45-54", "55-64", "65+"))
 
@@ -221,52 +222,54 @@ m_dir_coalesced <- m_coalesced %>% filter(role == "Dentist")
 
 # Table 1 --- Directors
 
-```{r}
+```{r, echo = FALSE}
 library(table1)
 
-form_dir1 <- reformulate(paste0(colnames(m_dir_coalesced)[c(1:4,6,8:9)]))
-tab1_dir1 <- table1(form_dir1 , data = m_dir_coalesced[,c(1:4,6,8:9)])
-table1::t1kable(tab1_dir1)  %>% 
-  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
-
-form_dir2 <- reformulate(colnames(m_dir_coalesced[,10:17]))
-tab1_dir2 <- table1(form_dir2 , data = m_dir_coalesced[,c(10:17)])
-table1::t1kable(tab1_dir2)  %>%
-kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
-
-form_dir3 <- reformulate(colnames(m_dir_coalesced[,18:25]))
-tab1_dir3 <- table1(form_dir3 , data = m_dir_coalesced[,c(18:25)])
-table1::t1kable(tab1_dir3)  %>%
-  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
-
-form_dir4 <- reformulate(colnames(m_dir_coalesced[,26:32]))
-tab1_dir4 <- table1(form_dir4 , data = m_dir_coalesced[,c(26:35)])
-table1::t1kable(tab1_dir4)  %>%
-  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+# form_dir1 <- reformulate(paste0(colnames(m_dir_coalesced)[c(1:4,6,8:9)]))
+# tab1_dir1 <- table1(form_dir1 , data = m_dir_coalesced[,c(1:4,6,8:9)])
+# table1::t1kable(tab1_dir1)  %>% 
+#   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+# 
+# form_dir2 <- reformulate(colnames(m_dir_coalesced[,10:17]))
+# tab1_dir2 <- table1(form_dir2 , data = m_dir_coalesced[,c(10:17)])
+# table1::t1kable(tab1_dir2)  %>%
+# kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+# 
+# form_dir3 <- reformulate(colnames(m_dir_coalesced[,18:25]))
+# tab1_dir3 <- table1(form_dir3 , data = m_dir_coalesced[,c(18:25)])
+# table1::t1kable(tab1_dir3)  %>%
+#   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+# 
+# form_dir4 <- reformulate(colnames(m_dir_coalesced[,26:35]))
+# tab1_dir4 <- table1(form_dir4 , data = m_dir_coalesced[,c(26:35)])
+# table1::t1kable(tab1_dir4)  %>%
+#   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 ```
 
 # Table 1 --- Residents 
 
-```{r}
-form_res1 <- reformulate(paste0(colnames(m_res_coalesced)[c(1:4,6,8:9)]))
-tab1_res1 <- table1(form_res1 , data = m_res_coalesced[,c(1:4,6,8:9)])
-table1::t1kable(tab1_res1)  %>% 
-  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+```{r, echo = FALSE}
+# form_res1 <- reformulate(paste0(colnames(m_res_coalesced)[c(1:4,6,8:9)]))
+# tab1_res1 <- table1(form_res1 , data = m_res_coalesced[,c(1:4,6,8:9)])
+# table1::t1kable(tab1_res1)  %>% 
+#   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+# 
+# form_res2 <- reformulate(colnames(m_res_coalesced[,10:17]))
+# tab1_res2 <- table1(form_res2 , data = m_res_coalesced[,c(10:17)])
+# table1::t1kable(tab1_res2)  %>%
+# kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+# 
+# form_res3 <- reformulate(colnames(m_res_coalesced[,18:25]))
+# tab1_res3 <- table1(form_res3 , data = m_res_coalesced[,c(18:25)])
+# table1::t1kable(tab1_res3)  %>%
+#   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+# 
+# form_res4 <- reformulate(colnames(m_res_coalesced[,26:35]))
+# tab1_res4 <- table1(form_res4 , data = m_res_coalesced[,c(26:35)])
+# table1::t1kable(tab1_res4)  %>%
+#   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+# 
 
-form_res2 <- reformulate(colnames(m_res_coalesced[,10:17]))
-tab1_res2 <- table1(form_res2 , data = m_res_coalesced[,c(10:17)])
-table1::t1kable(tab1_res2)  %>%
-kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
-
-form_res3 <- reformulate(colnames(m_res_coalesced[,18:25]))
-tab1_res3 <- table1(form_res3 , data = m_res_coalesced[,c(18:25)])
-table1::t1kable(tab1_res3)  %>%
-  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
-
-form_res4 <- reformulate(colnames(m_res_coalesced[,26:32]))
-tab1_res4 <- table1(form_res4 , data = m_res_coalesced[,c(26:35)])
-table1::t1kable(tab1_res4)  %>%
-  kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 ```
 
 # Summary Statistics 
@@ -311,27 +314,45 @@ m_res_coalesced %>% ggplot(aes(x = region_res, fill = region_res)) + geom_bar() 
 
 We created a logistic regression model to determine whether familiarity with AAPD guidelines (Q12) and resident versus practicing dentist status are independently associated with screening frequency (Q9).
 
-```{r}
-m_coalesced %>% group_by(freq_substance_screening, role, aapd_know_policies) %>% summarize(n())
-
-cleft_glm <- glm(freq_substance_screening ~ role + aapd_know_policies, family = "binomial", data = m_coalesced)
-
-cleft_glm_int <- glm(freq_substance_screening ~ role + aapd_know_policies + role * aapd_know_policies, family = "binomial", data = m_coalesced)
-
+```{r, echo = FALSE}
 library(emmeans)
 
-m <- glm(freq_substance_screening ~ role + aapd_know_policies, family = "binomial", data = m_coalesced)
+m_coalesced$freq_substance_screening <- as.numeric(m_coalesced$freq_substance_screening)
 
-emm <- emmeans(m, ~ aapd_know_policies)
+cleft_glm <- glm(freq_substance_screening ~ role + aapd_know_policies, data = m_coalesced)
 
-pairs(emm, type = "response")
+summary(cleft_glm)
 
-confint(pairs(emm, type = "response"))
+cleft_glm_int <- glm(freq_substance_screening ~ role + aapd_know_policies + role * aapd_know_policies, data = m_coalesced)
 
+summary(cleft_glm_int)
 ```
 
+# Cronbach's Alpha Analysis (Q8 comfort score vs Q3 years in practice (dentists only))
 
-# Significant Findings
+We can see that the Cronbach's Alpha score for question 8 is ~0.93, showing high internal consistency, which means the question is fit to create a composite score. We now compare this composite comfort score to question 3, about dentist's years in practice, using an ANOVA test due to the amount of categorical responses to the question 3. The ANOVA summary tells us that the variable of years in practice is significant in predicting the composite score for dentists, with a p-value of 0.0303. This means that there is a significant association between the amount of years of experience a dentist has and their comfort levels in implementing various techniques in their dentistry. 
+
+```{r, echo = FALSE}
+Q8_cronbach <- m_coalesced %>% filter(role == "Dentist") %>% select("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
+ "comf_counseling"  ,          "comf_communicating"     ,    "comf_know_guidelines", "years_practice"
+ )
+
+df_cronbach <- data.frame(Groups = c("Q8"), Alpha = c(
+  as.numeric(psych::alpha(Q8_cronbach[,c("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
+ "comf_counseling"  ,          "comf_communicating"     ,    "comf_know_guidelines")] %>% drop_na())$total[1])))
+
+df_cronbach
+```
+
+```{r, echo = FALSE}
+Q8_cronbach <- Q8_cronbach %>% 
+  mutate(comp_score = comf_rec_cigarettes +       comf_rec_vaping      +     comf_rec_marijuana +         comf_rec_alcohol   +      comf_rec_nic_pouch   +      comf_dif_substance  +       comf_id_lesions +           comf_det_biopsy  +  
+ comf_counseling  +        comf_communicating     +    comf_know_guidelines)
+
+summary(aov(comp_score ~ years_practice, data = Q8_cronbach))
+```
+
+# Analysis
 
 Below are several tables outlining each of the categories of analysis requested.
 
@@ -391,38 +412,41 @@ cross_validation_analysis <- function(question1, question2, data){
      fish_test <- fisher.test(table_comparison, simulate.p.value = TRUE)
      return(c("question1", "question2", round(fish_test$p.value, digits = 4), "fisher", NA, NA, NA))
    }
-   else if (is.factor(df$question1) | is.numeric(df$question1)){
-     df <- df %>%
-    mutate(question1 = as.numeric(question1))
-    t_test <- t.test(x = df$question1[df$question2 == "Dentist"], y = df$question1[df$question2 == "Resident"], alternative = "two.sided")
-     
-    return(c("question1", "question2", round(t_test$p.value, digits = 4), "t_test", round(t_test$estimate[1],1),round(t_test$estimate[2],1), paste0(round(t_test$conf.int,2), collapse = ",")))
-   }
+   else if (is.numeric(df$question1)){
+
+    if (length(unique(df$question2)) == 2){
+
+      t_test <- t.test(question1 ~ question2, data = df)
+
+      return(c("question1", "question2", 
+               round(t_test$p.value, 4), 
+               "t_test", 
+               round(t_test$estimate[1], 1),
+               round(t_test$estimate[2], 1),
+               paste0(round(t_test$conf.int, 2), collapse = ",")))
+    }
+
+    else if (length(unique(df$question2)) > 2){
+
+      anova_test <- aov(question1 ~ question2, data = df)
+      p_value <- summary(anova_test)[[1]][["Pr(>F)"]][1]
+
+      return(c("question1", "question2",
+               round(p_value, 4), "ANOVA", NA, NA, NA))
+    }
+  }
 }
 ```
 
 ## Resident/Dentist Comfort Levels
 
-Below is a table comparing residents and dentists comfort levels and clinical practices. We find one comparison to be statistically significant.
-
-Significant results found here:
-
-<!-- Q8h, Q9, Q8a, and Q8k, all compared to the role (resident/dentist): This means that for each of the following questions, dentists and residents' responses differed significantly in regards to comfort level/clinical practices -->
-
-<!-- Q8h: Determining when an oral soft-tissue finding warrants referral or biopsy -->
-
-<!-- Q8a: Recognizing oral soft-tissue changes associated with cigarette smoking in adolescents -->
-
-<!-- Q8k: Knowledge and understanding of current AAPD guidelines related to substance-use, anticipatory guidance, and management -->
-
-- Q9: How often do you screen patients for tobacco, vaping/ENDS, or other substance use?
+None of the comparisons for resident and dentist comfort levels were found to be significant at an adjusted significance level of 0.05. 
 
 ```{r resident-dentist-comfort, echo = FALSE}
 qref = c("comf_rec_cigarettes",        "comf_rec_vaping" ,          
 "comf_rec_marijuana",         "comf_rec_alcohol" ,          "comf_rec_nic_pouch" ,       
 "comf_dif_substance"  ,       "comf_id_lesions"    ,        "comf_det_biopsy"   ,        
 "comf_counseling"        ,    "comf_communicating"     ,    "comf_know_guidelines")
-#, "freq_substance_screening",  "age_begin_screening"  ,      "age_provide_guidance", #"substances_interview"  ,     "substances_findings")
 n <- length(qref)
 comfort_dic <- data.frame(
   q_ref = qref, 
@@ -455,20 +479,46 @@ comfort_results <- comfort_results %>%
     Question2 = "role"
   ) %>% arrange(Adj_P)
 
-
+comfort_results %>% select(Question1, Question2, Test, mean_dir, mean_res, CI_diff, Adj_P, Sig_Adj)
 ```
 
-```{r echo = FALSE}
-bar_df <- m_coalesced %>%
-    group_by(role,Q9) %>%
+### Resident/Dentist Clinical Practice Knowledge 
+
+- Q9: Screening and counseling frequency
+
+- Q10: Age at which screening/counseling begins
+  
+- Q11: Substance identified in patients
+
+### Role vs screening frequency plot 
+
+```{r, echo = FALSE}
+m_coalesced %>%
+    group_by(role,freq_substance_screening) %>%
     summarize(counts = n(), .groups = "drop") %>%
     drop_na() %>%
     group_by(role) %>%
     mutate(percent = counts / sum(counts) * 100) %>%
-    ungroup()
+    ungroup() %>% ggplot(aes(x = freq_substance_screening, y = percent, fill = freq_substance_screening)) + geom_col() + facet_wrap(~role) +  labs(
+      title = "Role vs Frequency of screening patients for substance use",
+      x = NULL,
+      y = "Percent of responses"
+    ) +
+    theme(
+      axis.text.x = element_blank(),
+      axis.ticks.x = element_blank()
+    )
+```
 
-bar_df %>% ggplot(aes(x = Q9, y = percent, fill = Q9)) + geom_col() + facet_wrap(~role) +  labs(
-      title = "role vs Q9",
+```{r, echo = FALSE}
+m_coalesced %>%
+    group_by(role,age_begin_screening) %>%
+    summarize(counts = n(), .groups = "drop") %>%
+    drop_na() %>%
+    group_by(role) %>%
+    mutate(percent = counts / sum(counts) * 100) %>%
+    ungroup() %>% ggplot(aes(x = age_begin_screening, y = percent, fill = age_begin_screening)) + geom_col() + facet_wrap(~role) +  labs(
+      title = "Role vs Age of beginning substance screening",
       x = NULL,
       y = "Percent of responses"
     ) +
@@ -477,17 +527,32 @@ bar_df %>% ggplot(aes(x = Q9, y = percent, fill = Q9)) + geom_col() + facet_wrap
       axis.ticks.x = element_blank()
     )
 
-
-
+m_coalesced %>%
+    group_by(role,age_provide_guidance) %>%
+    summarize(counts = n(), .groups = "drop") %>%
+    drop_na() %>%
+    group_by(role) %>%
+    mutate(percent = counts / sum(counts) * 100) %>%
+    ungroup() %>% ggplot(aes(x = age_provide_guidance, y = percent, fill = age_provide_guidance)) + geom_col() + facet_wrap(~role) +  labs(
+      title = "Role vs Age of beginning to provide counseling",
+      x = NULL,
+      y = "Percent of responses"
+    ) +
+    theme(
+      axis.text.x = element_blank(),
+      axis.ticks.x = element_blank()
+    )
 ```
 
-## Resident/Dentist Knowledge Analysis
+## Resident/Dentist AAPD Guideline Knowledge Analysis
 
-Out of the three questions analyzed, none of them found significance.
+Note: A p-value of 0 is a product of rounding. In actuality, the value is very low, but not zero. 
+
+We can see that there is a significant difference in director's and resident's understanding of AAPS guidelines about how many weeks a persistent oral lesion should be considered for biopsy following removal of local irritants. The mean for directors responses to this question were 0.6 greater than residents, showing that directors on average believed there should be more time before considering biopsy.    
 
 ```{r resident-dentist-knowledge, echo = FALSE}
 knowledge_dic <- data.frame(
-  q_ref = c("Q12", "Q13", "Q14"), 
+  q_ref = c("aapd_know_policies", "aapd_begin_guidance", "aapd_consider_lesions"), 
   role = c(rep("role", 3))
 )
 
@@ -495,15 +560,17 @@ knowledge_results <- data.frame(
   Question1 = character(),
   Question2 = character(),
   P_value = numeric(),
-  Significant = logical(), 
-  Test = character()
+  Test = character(), 
+  mean_dir = numeric(), 
+  mean_res = numeric(), 
+  CI_diff = character()
 )
 
 for (i in seq_len(nrow(knowledge_dic))) {
   
-  knowledge_results[i, ] <- validation(
-    question1 = knowledge_dic$q_ref[i],
-    question2 = knowledge_dic$role[i],
+  knowledge_results[i, ] <- cross_validation_analysis(
+    question1 = knowledge_dic[,1][i],
+    question2 = knowledge_dic[,2][i],
     data = m_coalesced
   )
 }
@@ -512,21 +579,25 @@ knowledge_results <- knowledge_results %>%
   mutate(
     Adj_P = round(p.adjust(P_value, method = "BH"), digits = 4),
     Sig_Adj = Adj_P <= 0.05,
-    Question1 = knowledge_dic$q_ref, 
-    Question2 = knowledge_dic$role
+    Question1 = knowledge_dic[,1], 
+    Question2 = knowledge_dic[,2]
   ) %>% 
   arrange(Adj_P)
 
+knowledge_results %>% select(Question1, Question2, Test, mean_dir, mean_res, CI_diff, Adj_P, Sig_Adj)
 
 ```
 
 ## Residents/Dentists Quiz Analysis
 
-Similarly, out of the 7 questions analyzed, including the overall quiz score, none of them found significance. We did not find significant evidence to suggest that residents/dentists had different responses to each quiz question nor in aggregate.
+Out of the 7 comparisons (each test question as well as the overall score) analyzed, none of them found a significance difference between dentists and residents. We did not find significant evidence to suggest that the groups had different responses to each quiz question nor in aggregate.
 
 ```{r resident-dentist-quiz, echo = FALSE}
+
+m_coalesced$freq_substance_screening <- as.numeric(m_coalesced$freq_substance_screening)
+
 quiz_dic <- data.frame(
-  q_ref = c("Q15", "Q16", "Q17", "Q18", "Q19", "Q20", "score"), 
+  q_ref = c("test_q1","test_q2","test_q3", "test_q4","test_q5", "test_q6", "score"), 
   role = c(rep("role", 7))
 )
 
@@ -534,15 +605,17 @@ quiz_results <- data.frame(
   Question1 = character(),
   Question2 = character(),
   P_value = numeric(),
-  Significant = logical(), 
-  Test = character()
+  Test = character(), 
+  mean_dir = numeric(), 
+  mean_res = numeric(), 
+  CI_diff = character()
 )
 
 for (i in seq_len(nrow(quiz_dic))) {
   
-  quiz_results[i, ] <- validation(
-    question1 = quiz_dic$q_ref[i],
-    question2 = quiz_dic$role[i],
+  quiz_results[i, ] <- cross_validation_analysis(
+    question1 = quiz_dic[,1][i],
+    question2 = quiz_dic[,2][i],
     data = m_coalesced
   )
 }
@@ -551,37 +624,41 @@ quiz_results <- quiz_results %>%
   mutate(
     Adj_P = round(p.adjust(P_value, method = "BH"), digits = 4),
     Sig_Adj = Adj_P <= 0.05,
-    Question1 = quiz_dic$q_ref, 
-    Question2 = quiz_dic$role
+    Question1 = quiz_dic[,1], 
+    Question2 = quiz_dic[,2]
   ) %>% 
   arrange(Adj_P)
 
-
+quiz_results %>% select(Question1, Question2, Test, mean_dir, mean_res, CI_diff, Adj_P, Sig_Adj)
 ```
 
 ## Environment Analysis
 
-Out of the 17 comparisons, none were found to be significant after adjusting for multiple hypothesis testing.
+In this section, we conducted ANOVA tests because the grouping variable (program type) had more than two response categories, unlike previous analysis with the role variable, which had exactly two. We cannot get a confidence interval for these tests, but we can get a p-value which tells us whether the grouping variable is significant in predicting the response variable. Out of the 17 comparisons, none were found to be significant after adjusting for multiple hypothesis testing. 
 
 ```{r environment, echo = FALSE}
 env_dic <- data.frame(
-  q_ref = c("Q8a",  "Q8b",  "Q8c",  "Q8d",  "Q8e",  "Q8f", "Q8g",  "Q8h" , "Q8i" , "Q8j" , "Q8k" , "Q9" ,  "Q10a" ,"Q10b", "Q12", "Q13", "score"), 
-  Q5 = c(rep("Q5", 17))
+  q_ref = c("comf_rec_cigarettes",        "comf_rec_vaping"    ,       
+"comf_rec_marijuana"  ,       "comf_rec_alcohol" ,          "comf_rec_nic_pouch"    ,    
+"comf_dif_substance"    ,     "comf_id_lesions"    ,        "comf_det_biopsy"  ,         
+"comf_counseling"    ,        "comf_communicating"   ,      "comf_know_guidelines" , "freq_substance_screening" ,  "age_begin_screening" ,"age_provide_guidance", "aapd_know_policies", "age_provide_guidance", "score"), 
+  program_type = c(rep("res_program_type", 17))
 )
 
 env_results <- data.frame(
   Question1 = character(),
   Question2 = character(),
   P_value = numeric(),
-  Significant = logical(), 
-  Test = character()
+  Test = character(), 
+  mean_dir = numeric(), 
+  mean_res = numeric(), 
+  CI_diff = character()
 )
 
 for (i in seq_len(nrow(env_dic))) {
-  
-  env_results[i, ] <- validation(
-    question1 = env_dic$q_ref[i],
-    question2 = env_dic$Q5[i],
+  env_results[i, ] <- cross_validation_analysis(
+    question1 = env_dic[,1][i],
+    question2 = env_dic[,2][i],
     data = m_coalesced
   )
 }
@@ -590,39 +667,49 @@ env_results <- env_results %>%
   mutate(
     Adj_P = round(p.adjust(P_value, method = "BH"), digits = 4),
     Sig_Adj = Adj_P <= 0.05,
-    Question1 = env_dic$q_ref, 
-    Question2 = env_dic$Q5
+    Question1 = env_dic[,1], 
+    Question2 = env_dic[,2]
   ) %>% 
   arrange(Adj_P)
 
+env_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
 ```
 
 ## Dentist/Practice Analysis
 
-None of the 18 test performed here were found to be statistically significant after adjusting for multiple hypothesis testing.
+Similarly, we used ANOVA tests for all but two comparisons due to the grouping variable (years in practice) having more than 2 response categories. Only Q11 (substance findings) was conducted with a Fisher's exact test due to the response variable (substances identified) having more than two response categories, therefore needing a larger table-based method to find differences. 3 of the 20 tests performed here were found to be statistically significant after adjusting for multiple hypothesis testing: 
+- Comfortability in Recognizing oral soft-tissue changes associated with electronic nicotine delivery systems (ENDS/vaping) in adolescents
+- Quiz score 
+- Frequency of screening for substances
 
 ```{r, echo = FALSE}
 dentists <- m_coalesced %>%
   filter(role == "Dentist")
 
 prac_dic <- data.frame(
-  q_ref = c("Q8a",  "Q8b",  "Q8c",  "Q8d",  "Q8e",  "Q8f", "Q8g",  "Q8h" , "Q8i" , "Q8j" , "Q8k" , "Q9" ,  "Q10a" ,"Q10b", "Q11a", "Q11b","Q12", "score"), 
-  Q3 = c(rep("Q3", 18))
+  q_ref = c("comf_rec_cigarettes", "comf_rec_vaping" ,          
+ "comf_rec_marijuana" ,        "comf_rec_alcohol"    ,       "comf_rec_nic_pouch"   ,     
+"comf_dif_substance"     ,    "comf_id_lesions"    ,        "comf_det_biopsy"   ,        
+"comf_counseling"       ,     "comf_communicating"      ,   "comf_know_guidelines" , "freq_substance_screening",   "age_begin_screening" ,       "age_provide_guidance"    ,  
+"substances_interview"  ,     "substances_findings"      ,  "aapd_know_policies" ,       
+"aapd_begin_guidance"  ,      "aapd_consider_lesions", "score"), 
+  years_practice = c(rep("years_practice", 20))
 )
 
 prac_results <- data.frame(
   Question1 = character(),
   Question2 = character(),
   P_value = numeric(),
-  Significant = logical(), 
-  Test = character()
+  Test = character(), 
+  mean_dir = numeric(), 
+  mean_res = numeric(), 
+  CI_diff = character()
 )
 
 for (i in seq_len(nrow(prac_dic))) {
-  
-  prac_results[i, ] <- validation(
-    question1 = prac_dic$q_ref[i],
-    question2 = prac_dic$Q3[i],
+  prac_results[i, ] <- cross_validation_analysis(
+    question1 = prac_dic[,1][i],
+    question2 = prac_dic[,2][i],
     data = dentists
   )
 }
@@ -631,12 +718,14 @@ prac_results <- prac_results %>%
   mutate(
     Adj_P = round(p.adjust(P_value, method = "BH"), digits = 4),
     Sig_Adj = Adj_P <= 0.05,
-    Question1 = prac_dic$q_ref, 
-    Question2 = prac_dic$Q3
+    Question1 = prac_dic[,1], 
+    Question2 = prac_dic[,2]
   ) %>% 
   arrange(Adj_P)
 
+prac_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
 
+TukeyHSD(aov(score ~ years_practice, data = dentists))
 ```
 
 ## Additional Analysis
@@ -645,23 +734,28 @@ Nearly all comparisons tested in this group were found to be significant even af
 
 ```{r aditional-analysis, echo = FALSE}
 addt_dic <- data.frame(
-  q_ref = c("Q8a",  "Q8b",  "Q8c",  "Q8d",  "Q8e",  "Q8f", "Q8g",  "Q8h" , "Q8i" , "Q8j" , "Q8k" , "Q9" ,  "Q10a" ,"Q10b", "Q11a", "Q11b", "Q10a", "Q10b"), 
-  q_group = c(rep("Q12", 14), "Q9", "Q9", "Q13", "Q13")
+  q_ref = c("comf_rec_cigarettes", "comf_rec_vaping" ,          
+ "comf_rec_marijuana" ,        "comf_rec_alcohol"    ,       "comf_rec_nic_pouch"   ,     
+"comf_dif_substance"     ,    "comf_id_lesions"    ,        "comf_det_biopsy"   ,        
+"comf_counseling"       ,     "comf_communicating"      ,   "comf_know_guidelines" , "freq_substance_screening",   "age_begin_screening" ,       "age_provide_guidance"    ,  
+"substances_interview"  ,     "substances_findings", "age_begin_screening" , "age_provide_guidance"), 
+  q_group = c(rep("aapd_know_policies", 14), "freq_substance_screening", "freq_substance_screening", "aapd_begin_guidance", "aapd_begin_guidance")
 )
 
 addt_results <- data.frame(
   Question1 = character(),
   Question2 = character(),
   P_value = numeric(),
-  Significant = logical(), 
-  Test = character()
+  Test = character(), 
+  mean_dir = numeric(), 
+  mean_res = numeric(), 
+  CI_diff = character()
 )
 
 for (i in seq_len(nrow(addt_dic))) {
-  
-  addt_results[i, ] <- validation(
-    question1 = addt_dic$q_ref[i],
-    question2 = addt_dic$q_group[i],
+  addt_results[i, ] <- cross_validation_analysis(
+    question1 = addt_dic[,1][i],
+    question2 = addt_dic[,2][i],
     data = m_coalesced
   )
 }
@@ -670,152 +764,18 @@ addt_results <- addt_results %>%
   mutate(
     Adj_P = round(p.adjust(P_value, method = "BH"), digits = 4),
     Sig_Adj = Adj_P <= 0.05,
-    Question1 = addt_dic$q_ref, 
-    Question2 = addt_dic$q_group
+    Question1 = addt_dic[,1], 
+    Question2 = addt_dic[,2]
   ) %>% 
   arrange(Adj_P)
 
-addt_results
-
+addt_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
 ```
 
-Test's that were found to be significant were:
+Tests that were found to be significant were:
 
 - Q8: All topics of comfort level (except Q8h) vs Q12: Familiarity with AAPD policies
 - Q9: Screening frequency for substances vs Q12: Familiarity with AAPD policies
 - Q10a, Q10b: What age to begin screening + providing guidance for substance use vs Q12: Familiarity with AAPD policies
 - Q10a, Q10b: What age to begin screening + providing guidance for substance use vs Q13: What age should anticipatory guidance and counseling regarding tobacco vaping/ENDS, and substance misuse begin?
 - Q11a, Q11b: Substances identified through history + oral findings vs Q9: Frequency of screening patients for substance use
-
-Below are plots comparing each additional analysis question (Q11a and Q11b were excluded from visualizations because there were too many categories).
-
-```{r, echo = F}
-# plots_addt <- pmap(addt_dic %>% filter(q_ref ! %in% c("Q11a","Q11b")), 
-#                       function(q_ref, q_group){
-#                         stack_bar(
-#                           q_reference = q_ref, 
-#                           q_group = q_group,
-#                           data = m_coalesced
-#                         )
-#                       })
-# walk(plots_addt, print)
-```
-
-# Appendix A: Full Test Results
-
-## Resident/Dentist Comfort & Clinical Practice Analysis
-
-Below is a table comparing residents and dentists comfort levels and clinical practices.
-
-```{r, echo = FALSE}
-comfort_results
-```
-
-## Resident/Dentist Knowledge Analysis
-
-```{r, echo = FALSE}
-knowledge_results
-```
-
-## Residents/Dentists Quiz Analysis
-
-```{r, echo = FALSE}
-quiz_results
-```
-
-## Environment Analysis
-
-```{r, echo = FALSE}
-env_results
-```
-
-## Dentist/Practice Analysis
-
-```{r, echo = FALSE}
-prac_results
-```
-
-## Additional Analysis
-
-```{r, echo = FALSE}
-addt_results
-```
-
-# Appendix B: Plots
-
-## Comfort & Clinical Practice Plots
-
-```{r, echo = F}
-# plots_comfort <- pmap(comfort_dic %>% filter(q_ref %notin% c("Q11a","Q11b")), 
-#                    function(q_ref, role){
-#                      stack_bar(
-#                        q_reference = q_ref, 
-#                        q_group = role,
-#                        data = m_coalesced
-#                      )
-#                    })
-# walk(plots_comfort, print)
-```
-
-## Knowledge Plots
-
-Below are all plots comparing the knowledge of residents versus dentists.
-
-```{r, echo = F}
-# plots_knowledge <- pmap(knowledge_dic %>% filter(q_ref %notin% c("Q11a","Q11b")), 
-#                       function(q_ref, role){
-#                         stack_bar(
-#                           q_reference = q_ref, 
-#                           q_group = role,
-#                           data = m_coalesced
-#                         )
-#                       })
-# walk(plots_knowledge, print)
-```
-
-## Quiz Plots
-
-```{r, echo = F}
-# plots_quiz <- pmap(quiz_dic %>% filter(q_ref %notin% c("Q11a","Q11b")), 
-#                       function(q_ref, role){
-#                         stack_bar(
-#                           q_reference = q_ref, 
-#                           q_group = role,
-#                           data = m_coalesced
-#                         )
-#                       })
-# walk(plots_quiz, print)
-```
-
-## Environmental Analysis Plots
-
-```{r, echo = F}
-# plots_env <- pmap(env_dic %>% filter(q_ref %notin% c("Q11a","Q11b")), 
-#                       function(q_ref, Q5){
-#                         stack_bar(
-#                           q_reference = q_ref, 
-#                           q_group = Q5,
-#                           data = m_coalesced
-#                         )
-#                       })
-# walk(plots_env, print)
-```
-
-## Dentist Analysis Plots
-
-```{r, echo = F}
-# plots_dentists <- pmap(prac_dic %>% filter(q_ref %notin% c("Q11a","Q11b")), 
-#                       function(q_ref, Q3){
-#                         stack_bar(
-#                           q_reference = q_ref, 
-#                           q_group = Q3,
-#                           data = dentists
-#                         )
-#                       })
-# walk(plots_dentists, print)
-```
-
-# Appendix C: Code
-
-```{r appendix, ref.label=knitr::all_labels(), echo=TRUE, eval=FALSE}
-```
