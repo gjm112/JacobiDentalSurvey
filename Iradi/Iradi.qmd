@@ -11,7 +11,7 @@ editor: visual
 
 # Summary
 
-In this report, we analyzed data within residents and directors, and then compared the groups' (*i.e.* residents vs directors) to one another. 
+In this report, we analyzed data within residents and directors, and then compared the groups' (*i.e.* residents vs directors) to one another.
 
 We found significant differences primarily in how directors and residents perceive different aspects of technical preparedness after residency, which are outlined further in the cross-comparison results. Analysis within the residents found significance primarily in whether they felt prepared after residency for various techniques based on if they had a cleft center in their program.
 
@@ -21,14 +21,13 @@ Significance was determined by adjusting for multiple hypothesis testing via the
 
 We computed Cronbach’s $\alpha$ for preparedness-and-education-related questions featured in question 7 and 8 on the residents survey in order to gauge the internal consistency of subquestions. This was only done within residents.
 
-We conducted additional analysis to see if median composite scores differed by subgroups. A Kruskal-Wallis test, a nonparametric version of ANOVA, was used to test for differences across the three groups (Yes, No, Unsure).  When comparing only the groups Yes and No, confidence intervals were computed for the mean differences.  
+We conducted additional analysis to see if median composite scores differed by subgroups. A Kruskal-Wallis test, a nonparametric version of ANOVA, was used to test for differences across the three groups (Yes, No, Unsure). When comparing only the groups Yes and No, confidence intervals were computed for the mean differences.
 
-In section Cross-Comparison Results, we then tested for associations between questions and differences in means across groups (residents vs directors) using t-tests (for continuous variables) and Fisher exact tests (for categorical variables) depending on the type of question analyzed. Every question that was measured on an ordinal scale was converted to a Likert scale, and t-tests were thus conducted for difference in means. 
+In section Cross-Comparison Results, we then tested for associations between questions and differences in means across groups (residents vs directors) using t-tests (for continuous variables) and Fisher exact tests (for categorical variables) depending on the type of question analyzed. Every question that was measured on an ordinal scale was converted to a Likert scale, and t-tests were thus conducted for difference in means.
 
-We additionally created a logistic regression model to predict whether residents desire to be involved in cleft care after residency based on their program, the presence of a cleft center, and an interaction between them. 
+We additionally created a logistic regression model to predict whether residents desire to be involved in cleft care after residency based on their program, the presence of a cleft center, and an interaction between them.
 
 All results are reported with significance, and when applicable, confidence intervals and plots, within the respective sections of the analysis below.
-
 
 ```{r, echo = FALSE, message=FALSE}
 library(tidyverse)
@@ -130,7 +129,7 @@ i_res_coalesced <- i_res_coalesced %>%
   mutate(Q7_composite = as.numeric(Q7a) + as.numeric(Q7b) + as.numeric(Q7c) + as.numeric(Q7d),
          Q8_composite = as.numeric(Q8a) + as.numeric(Q8b) + as.numeric(Q8c) + as.numeric(Q8d))
 
-``` 
+```
 
 ```{r, echo = FALSE, message=FALSE}
 
@@ -373,7 +372,6 @@ table1::t1kable(tab1_res5)  %>%
 # tbl_res
 
 ```
-
 
 ```{r, echo = FALSE}
 # 2 with 7 and 8
@@ -679,12 +677,11 @@ i_res_coalesced %>% filter(!is.na(have_cleft_center)) %>% ggplot(aes(x = have_cl
 i_res_coalesced %>% filter(!is.na(have_cleft_center)) %>% ggplot(aes(x = have_cleft_center, y = as.numeric(res_prep_behavioral))) + geom_boxplot() + theme_bw() + labs(title = "Residents prepared for behavioral versus having cleft center", y = "Preparedness score", x = "Has cleft center")
 ```
 
-
 ## Residents Results
 
-We first looked for significant differences across all three categories of Q2 (Yes, no, and unsure).  This was followed by an analyses that only looked at those who answered Yes or No to Q2.  
+We first looked for significant differences across all three categories of Q2 (Yes, no, and unsure). This was followed by an analyses that only looked at those who answered Yes or No to Q2.
 
-Using all the groups, we found significance for all subquestions of Q8 about being educated on various topics versus whether a resident's program has a cleft center or not.  When comparing only Yes and No answers for each question, the mean difference was negative (see Resident Q8 vs Q2 results --- no composite score), meaning the residents who had a cleft center in their program feel significantly more educated than those who don't.
+Using all the groups, we found significance for all subquestions of Q8 about being educated on various topics versus whether a resident's program has a cleft center or not. When comparing only Yes and No answers for each question, the mean difference was negative (see Resident Q8 vs Q2 results --- no composite score), meaning the residents who had a cleft center in their program feel significantly more educated than those who don't.
 
 ### Resident Q7 and Q8 vs Q2 results (Yes, No, and Unsure)
 
@@ -720,6 +717,7 @@ data.frame(question = c("education_lip_closure", "education_palatal_closure", "e
 
 
 ```
+
 ### Resident Q7 vs Q2 (Yes or No Only) results --- composite score
 
 We did not find significant between the composite score for Q7 versus Q2 within residents.
@@ -736,7 +734,7 @@ t.test(Q7_cronbach$comp_score ~ Q7_cronbach$have_cleft_center)$conf.int
 
 ### Resident Q8 vs Q2 (Yes or No Only) results --- no composite score
 
-Looking at the differences just between Yes and No. Unsure has been dropped.  
+Looking at the differences just between Yes and No. Unsure has been dropped.
 
 ```{r, echo = FALSE}
 q8_dat <- i_res_coalesced %>% filter(have_cleft_center %in% c("Yes","No"))
@@ -778,7 +776,6 @@ print("Confidence interval for difference between groups for Q8 composite score 
 t.test(Q8_cronbach$comp_score ~ Q8_cronbach$have_cleft_center)$conf.int
 ```
 
-
 ## Cross-Comparison Results
 
 When comparing directors and residents responses, the grouping variable was always role: whether they were a resident or director. For each question the surveys had in common, if it could be treated numerically we conducted a two sample t-test, and if categorical, a Fisher's exact test. We found that there was a significant difference in how directors and residents felt prepared for all subquestions of Q8. We also found a significant difference in whether residents were instructed in all aspects of cleft reconstruction including appropriate timing. The means and confidence intervals are reported below in the table. For each of the significant questions, the directors perceived residents to be more prepared than the residents responded to have felt, which is why the confidence intervals are all positive.
@@ -806,27 +803,9 @@ cleft_no_interaction <- glm(cleft_response ~ cleft_center + program, family = "b
 
 #Not really enough data to fit the interaction effect model.
 cleft_program %>% group_by(cleft_center, program) %>% summarize(n = n())
-
-library(emmeans)
-
-m <- glm(cleft_response ~ cleft_center + program, family = "binomial", data = cleft_program)
-
-emm <- emmeans(m, ~ program)
-
-cleft_program$program <- factor(cleft_program$program, levels = c("Hospital-based", "University", "Combination (University + Hospital)"))
-
-cleft_glm_refit <- glm(cleft_response ~ cleft_center + program, family = "binomial", data = cleft_program)
-
-# pairs(emm, type = "response")
-# 
-# confint(pairs(emm, type = "response"))$odds.ratio
 ```
 
-For this analysis, we performed a logistic regression model to predict Yes/No in question 2 as a function of Q11 and Q12.  We see from this model summary in Table 1 (below) that we have one parameter that is significant (being at a hospital-based program).  This means that relative to the baseline, which is a Combination (University + Hospital), someone in a Hospital based program is much less likely to answer Yes to Question 2. The coefficient estimate for hospital-based programs is `r coef(cleft_no_interaction)["programHospital-based"]`, which means that if a resident is in a hospital-based program, the odds of them wanting to continue into cleft care are `r 1/exp(coef(cleft_no_interaction)["programHospital-based"])` (95% CI: `r round(1/exp(confint(cleft_glm))[3,c(2,1)],2)`) times lower relative to the odds of a resident in a hybrid program.  (Note: Odds ratio is computed as follows: $e^{1.591} =  4.909$)
-
-Comparison of Hospital-Based Programs to University Based Programs using odds ratio:
-
-If a resident is in a university program, the odds of them wanting to continue into cleft care are `r 1/confint(pairs(emm, type = "response"))$odds.ratio[3]` (95% CI: `r round(c(1/confint(pairs(emm, type = "response"))$asymp.UCL[3], 1/confint(pairs(emm, type = "response"))$asymp.LCL[3]), 2)`) times higher relative to the odds of a resident in a hospital-based program. By treating the baseline for the logistic regression model as a hospital-based program, we can see that the odds ratio is $e^{1.866} = 6.4624$ as confirmed in the model summary below, and the estimate has a p-value of 0.1210. Additionally, we confirm the previous model's results by noticing the estimate for term "Program (Combination) being significant with the same value (1.591) (this time, positive) as the previous model. This means that 
+For this analysis, we performed a logistic regression model to predict Yes/No in question 2 as a function of Q11 and Q12. We see from this model summary in Table 1 (above) that we have one parameter that is significant (being at a hospital-based program). This means that relative to the baseline, which is a Combination (University + Hospital), someone in a Hospital based program is much less likely to answer Yes to Question 2. The coefficient estimate for hospital-based programs is `r coef(cleft_no_interaction)["programHospital-based"]`, which means that if a resident is in a hospital-based program, the odds of them wanting to continue into cleft care are `r 1/exp(coef(cleft_no_interaction)["programHospital-based"])` (95% CI: `r round(1/exp(confint(cleft_glm))[3,c(2,1)],2)`) times lower relative to the odds of a resident in a hybrid program. (Note: Odds ratio is computed as follows: $e^{1.591} =  4.909$)
 
 We then added an interaction term between having a cleft center and program to see if there was an additional factor driving the significance, but when adding the term in, the model found no significant coefficient estimates. The number of observation for certain combination of cleft center by program are very small, making an interaction effect difficult to estimate (For instance, there are only 2 respondents who reported a combination program and no cleft center. The model summary is reported below.
 
@@ -852,22 +831,6 @@ modelsummary(models = list(cleft_no_interaction),
     bootstrap_class = "table caption-top"
   )
 
-modelsummary(models = list(cleft_glm_refit),
-             stars = T,
-             gof_omit = ".",
-             shape = term ~ model + statistic,
-             coef_map = c("(Intercept)" = "Intercept",
-                          "cleft_centerYes"  = "Cleft Center (Yes)" ,
-                          "programUniversity" =  "Program (University)",
-                          "programCombination (University + Hospital)" = "Program (Combination)")
-             ,
-             title = "Model with Hospital-based program and no cleft center baseline"
-) %>% style_tt(
-  align = "c",
-  fontsize = 0.9,
-  bootstrap_class = "table caption-top"
-)
-
 modelsummary(models = list(cleft_glm),
              stars = T,
              gof_omit = ".",
@@ -878,7 +841,7 @@ modelsummary(models = list(cleft_glm),
                           "programUniversity" =  "Program (University)",
                           "cleft_centerYes:programHospital-based" = "Cleft Center (Yes) & Program (Hospital Based)",
                           "cleft_centerYes:programUniversity" = "Cleft Center (Yes) & Program (University)"
-             ),
+             ), 
              title = "Predicting Desired Involvement in Cleft Care with Interaction Between Cleft Center and Program"
 ) %>% style_tt(
   align = "c",
