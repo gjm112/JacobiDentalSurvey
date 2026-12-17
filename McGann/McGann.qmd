@@ -529,6 +529,8 @@ comfort_results <- comfort_results %>%
 comfort_results %>% select(Question1, Question2, Test, mean_dir, mean_res, CI_diff, Adj_P, Sig_Adj)
 
 #Q9 x Q11
+#How do we do this part? 
+#chisq.test(table(m_coalesced$freq_substance_screening, m_coalesced$substances_interview))
 
 ```
 
@@ -701,7 +703,7 @@ for (i in seq_len(nrow(env_dic))) {
   env_results[i, ] <- cross_validation_analysis(
     question1 = env_dic[,1][i],
     question2 = env_dic[,2][i],
-    data = m_coalesced
+    data = m_coalesced_numeric
   )
 }
 
@@ -798,7 +800,7 @@ for (i in seq_len(nrow(addt_dic))) {
   addt_results[i, ] <- cross_validation_analysis(
     question1 = addt_dic[,1][i],
     question2 = addt_dic[,2][i],
-    data = m_coalesced
+    data = m_coalesced_numeric
   )
 }
 
