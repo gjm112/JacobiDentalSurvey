@@ -318,36 +318,6 @@ m_res_coalesced <- m_res_coalesced %>%
 m_res_coalesced %>% ggplot(aes(x = region_res, fill = region_res)) + geom_bar() +  theme(axis.text.x = element_blank()) + ggtitle("Residents Region")
 ```
 
-
-
-
-
-# Cronbach's Alpha Analysis (Q8 comfort score vs Q3 years in practice (dentists only))
-
-We can see that the Cronbach's Alpha score for question 8 is ~0.93, showing high internal consistency, which means the question is fit to create a composite score. We now compare this composite comfort score to question 3, about dentist's years in practice, using an ANOVA test due to the amount of categorical responses to the question 3. The ANOVA summary tells us that the variable of years in practice is significant in predicting the composite score for dentists, with a p-value of 0.0303. This means that there is a significant association between the amount of years of experience a dentist has and their comfort levels in implementing various techniques in their dentistry. 
-
-```{r, echo = FALSE}
-Q8_cronbach <- m_coalesced %>% filter(role == "Dentist") %>% select("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
- "comf_counseling"  ,          "comf_communicating"     ,    "comf_know_guidelines", "years_practice"
- ) %>% mutate(across(c("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
- "comf_counseling"  ,          "comf_communicating"     ,    "comf_know_guidelines", "years_practice"), as.numeric))
-
-df_cronbach <- data.frame(Groups = c("Q8"), Alpha = c(
-  as.numeric(psych::alpha(Q8_cronbach[,c("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
- "comf_counseling"  ,          "comf_communicating"     ,    "comf_know_guidelines")] %>% drop_na())$total[1])))
-
-df_cronbach
-```
-
-```{r, echo = FALSE}
-Q8_cronbach <- Q8_cronbach %>% 
-  mutate(comp_score = comf_rec_cigarettes +       comf_rec_vaping      +     comf_rec_marijuana +         comf_rec_alcohol   +      comf_rec_nic_pouch   +      comf_dif_substance  +       comf_id_lesions +           comf_det_biopsy  +  
- comf_counseling  +        comf_communicating     +    comf_know_guidelines)
-
-summary(aov(comp_score ~ years_practice, data = Q8_cronbach))
-plot(aov(comp_score ~ years_practice, data = Q8_cronbach))
-```
-
 # Analysis
 
 Below are several tables outlining each of the categories of analysis requested.
@@ -492,7 +462,7 @@ comfort_results %>% select(Question1, Question2, Test, mean_dir, mean_res, CI_di
   
 - Q11: Substance identified in patients
 
-```{r}
+```{r, echo = FALSE}
 qref = c("freq_substance_screening" ,  "age_begin_screening",        "age_provide_guidance")
 n <- length(qref)
 comfort_dic <- data.frame(
@@ -613,7 +583,7 @@ for (i in seq_len(nrow(knowledge_dic))) {
   knowledge_results[i, ] <- cross_validation_analysis(
     question1 = knowledge_dic[,1][i],
     question2 = knowledge_dic[,2][i],
-    data = m_coalesced
+    data = m_coalesced_numeric
   )
 }
 
@@ -627,7 +597,6 @@ knowledge_results <- knowledge_results %>%
   arrange(Adj_P)
 
 knowledge_results %>% select(Question1, Question2, Test, mean_dir, mean_res, CI_diff, Adj_P, Sig_Adj)
-
 ```
 
 ## Residents/Dentists Quiz Analysis
@@ -658,7 +627,7 @@ for (i in seq_len(nrow(quiz_dic))) {
   quiz_results[i, ] <- cross_validation_analysis(
     question1 = quiz_dic[,1][i],
     question2 = quiz_dic[,2][i],
-    data = m_coalesced
+    data = m_coalesced_numeric
   )
 }
 
@@ -701,7 +670,7 @@ for (i in seq_len(nrow(env_dic))) {
   env_results[i, ] <- cross_validation_analysis(
     question1 = env_dic[,1][i],
     question2 = env_dic[,2][i],
-    data = m_coalesced
+    data = m_coalesced_numeric
   )
 }
 
@@ -725,7 +694,7 @@ Similarly, we used ANOVA tests for all but two comparisons due to the grouping v
 - Frequency of screening for substances
 
 ```{r, echo = FALSE}
-dentists <- m_coalesced %>%
+dentists <- m_coalesced_numeric %>%
   filter(role == "Dentist")
 
 prac_dic <- data.frame(
@@ -733,9 +702,9 @@ prac_dic <- data.frame(
  "comf_rec_marijuana" ,        "comf_rec_alcohol"    ,       "comf_rec_nic_pouch"   ,     
 "comf_dif_substance"     ,    "comf_id_lesions"    ,        "comf_det_biopsy"   ,        
 "comf_counseling"       ,     "comf_communicating"      ,   "comf_know_guidelines" , "freq_substance_screening",   "age_begin_screening" ,       "age_provide_guidance"    ,  
-"substances_interview"  ,     "substances_findings"      ,  "aapd_know_policies" ,       
+"aapd_know_policies" ,       
 "aapd_begin_guidance"  ,      "aapd_consider_lesions", "score"), 
-  years_practice = c(rep("years_practice", 20))
+  years_practice = c(rep("years_practice", 18))
 )
 
 prac_results <- data.frame(
@@ -767,30 +736,31 @@ prac_results <- prac_results %>%
 
 prac_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
 
-TukeyHSD(aov(score ~ years_practice, data = dentists))
+# TukeyHSD(aov(score ~ years_practice, data = dentists))
 ```
 
 ## Additional Analysis
+
+** DO SPEARMAN HERE ** 
 
 Nearly all comparisons tested in this group were found to be significant even after adjusting for multiple hypothesis testing.
 
 ```{r aditional-analysis, echo = FALSE}
 addt_dic <- data.frame(
-  q_ref = c("comf_rec_cigarettes", "comf_rec_vaping" ,          
- "comf_rec_marijuana" ,        "comf_rec_alcohol"    ,       "comf_rec_nic_pouch"   ,     
-"comf_dif_substance"     ,    "comf_id_lesions"    ,        "comf_det_biopsy"   ,        
-"comf_counseling"       ,     "comf_communicating"      ,   "comf_know_guidelines" , "freq_substance_screening",   "age_begin_screening" ,       "age_provide_guidance"    ,  
-"substances_interview"  ,     "substances_findings", "age_begin_screening" , "age_provide_guidance"), 
-  q_group = c(rep("aapd_know_policies", 14), "freq_substance_screening", "freq_substance_screening", "aapd_begin_guidance", "aapd_begin_guidance")
+  q_ref = c("comf_rec_cigarettes", "comf_rec_vaping" ,
+ "comf_rec_marijuana" ,        "comf_rec_alcohol"    ,       "comf_rec_nic_pouch"   ,
+"comf_dif_substance"     ,    "comf_id_lesions"    ,        "comf_det_biopsy"   ,
+"comf_counseling"       ,     "comf_communicating"      ,   "comf_know_guidelines" , "freq_substance_screening",   "age_begin_screening" ,       "age_provide_guidance" , "age_begin_screening" , "age_provide_guidance"),
+  q_group = c(rep("aapd_know_policies", 14), "aapd_begin_guidance", "aapd_begin_guidance")
 )
 
 addt_results <- data.frame(
   Question1 = character(),
   Question2 = character(),
   P_value = numeric(),
-  Test = character(), 
-  mean_dir = numeric(), 
-  mean_res = numeric(), 
+  Test = character(),
+  mean_dir = numeric(),
+  mean_res = numeric(),
   CI_diff = character()
 )
 
@@ -798,7 +768,7 @@ for (i in seq_len(nrow(addt_dic))) {
   addt_results[i, ] <- cross_validation_analysis(
     question1 = addt_dic[,1][i],
     question2 = addt_dic[,2][i],
-    data = m_coalesced
+    data = m_coalesced_numeric
   )
 }
 
@@ -806,9 +776,9 @@ addt_results <- addt_results %>%
   mutate(
     Adj_P = round(p.adjust(P_value, method = "BH"), digits = 4),
     Sig_Adj = Adj_P <= 0.05,
-    Question1 = addt_dic[,1], 
+    Question1 = addt_dic[,1],
     Question2 = addt_dic[,2]
-  ) %>% 
+  ) %>%
   arrange(Adj_P)
 
 addt_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
@@ -816,13 +786,234 @@ addt_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
 
 Tests that were found to be significant were:
 
-- Q8: All topics of comfort level (except Q8h) vs Q12: Familiarity with AAPD policies
-- Q9: Screening frequency for substances vs Q12: Familiarity with AAPD policies
-- Q10a, Q10b: What age to begin screening + providing guidance for substance use vs Q12: Familiarity with AAPD policies
-- Q10a, Q10b: What age to begin screening + providing guidance for substance use vs Q13: What age should anticipatory guidance and counseling regarding tobacco vaping/ENDS, and substance misuse begin?
-- Q11a, Q11b: Substances identified through history + oral findings vs Q9: Frequency of screening patients for substance use
+# Question 11 Analysis: Substance findings by interview and orally
 
+Due to the nature of Q11 being a select-all-that-apply question, we had to treat it separately from other questions. For both parts of the question (substances found through interview and orally), we needed to analyze each substance independently from another as there were far too many combinations of substances from responses to make coherent conclusions. We will primarily compare each substance to the screening frequency as well as the role (resident vs dentist). 
 
+We can see that for both interview and oral routes of finding substances, there was a majorly significant difference in who identified every substance based on the frequency of screening patients for substance use. All of the p-values (which round to 0, but are in reality extremely small), means of each group (yes = identified the substance), and confidence intervals for the t-tests are reported in the tables below. 
+
+For role, however, there was no significant difference in how residents and directors identified substances through interview for any of the substances. In oral findings, however, Cigarettes and Nicotine pouches were notable (both with adjusted p-value 0.061) in having a noticeable difference in directors and residents finding them, through not at a significance level of 0.05 as we have been comparing the previous report. For cigarettes, 124/224 (55.3%) directors had identified use in patients, but only 11/33 (33.3%) of residents did. For nicotine pouches, 102/224 (45.5%) directors identified use in patients, but only 8/33 (24.2%) of residents did. These totals are calculated only from those groups who answered each part of Q11. Any respondent who did not check any box for each question was excluded. The confidence interval and p-value for the Fisher's exact tests were reported below. 
+
+## Substances found through interview vs Screening Frequency
+
+```{r, echo = FALSE}
+substances_int <- m_coalesced %>% select(substances_interview, freq_substance_screening, role)
+
+substances_int <- substances_int %>%
+  mutate(
+    cigarettes = coalesce(str_detect(substances_interview, regex("Cigarettes", ignore_case = TRUE)), FALSE),
+    vaping = coalesce(str_detect(substances_interview, regex("vaping", ignore_case = TRUE)), FALSE),
+    marijuana = coalesce(str_detect(substances_interview, regex("Marijuana", ignore_case = TRUE)), FALSE),
+    alcohol = coalesce(str_detect(substances_interview, regex("Alcohol", ignore_case = TRUE)), FALSE),
+    pouches = coalesce(str_detect(substances_interview, regex("Nicotine pouches", ignore_case = TRUE)), FALSE)
+  )
+
+substances_int <- substances_int %>% filter(substances_interview != "")
+
+int_sum <- data.frame(pvals = c(
+
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$cigarettes)$p.value,
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$vaping)$p.value,
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$marijuana)$p.value,
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$alcohol)$p.value,
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$pouches)$p.value),
+
+means_yes = c(
+
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$cigarettes)$estimate[1],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$vaping)$estimate[1],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$marijuana)$estimate[1],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$alcohol)$estimate[1],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$pouches)$estimate[1]),
+
+means_no = c(
+
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$cigarettes)$estimate[2],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$vaping)$estimate[2],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$marijuana)$estimate[2],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$alcohol)$estimate[2],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$pouches)$estimate[2]),
+
+confint_lower = c(
+
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$cigarettes)$conf.int[1],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$vaping)$conf.int[1],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$marijuana)$conf.int[1],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$alcohol)$conf.int[1],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$pouches)$conf.int[1]),
+
+confint_upper = c(
+
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$cigarettes)$conf.int[2],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$vaping)$conf.int[2],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$marijuana)$conf.int[2],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$alcohol)$conf.int[2],
+t.test(as.numeric(substances_int$freq_substance_screening), substances_int$pouches)$conf.int[2]))
+
+int_sum <- int_sum %>% mutate(substances = c("Cigarettes", "Vaping", "Marijuana", "Alcohol", "Nicotine Pouches"))
+
+int_sum %>%
+  mutate(
+    Adj_P = round(p.adjust(pvals, method = "BH"), digits = 3)) %>% 
+  mutate(across(where(is.numeric), \(x) round(x, digits = 3))) %>% select(substances, Adj_P, means_yes, means_no, confint_lower, confint_upper)
+```
+
+## Substances found through interview vs Role
+
+```{r, echo = FALSE}
+int_role <- data.frame(pvals = c(
+
+fisher.test(x = substances_int$role, y = substances_int$cigarettes)$p.value,
+fisher.test(x = substances_int$role, y = substances_int$vaping)$p.value,
+fisher.test(x = substances_int$role, y = substances_int$marijuana)$p.value,
+fisher.test(x = substances_int$role, y = substances_int$alcohol)$p.value,
+fisher.test(x = substances_int$role, y = substances_int$pouches)$p.value),
+
+confint_lower = c(
+
+fisher.test(x = substances_int$role, y = substances_int$cigarettes)$conf.int[1],
+fisher.test(x = substances_int$role, y = substances_int$vaping)$conf.int[1],
+fisher.test(x = substances_int$role, y = substances_int$marijuana)$conf.int[1],
+fisher.test(x = substances_int$role, y = substances_int$alcohol)$conf.int[1],
+fisher.test(x = substances_int$role, y = substances_int$pouches)$conf.int[1]),
+
+confint_upper = c(
+
+fisher.test(x = substances_int$role, y = substances_int$cigarettes)$conf.int[2],
+fisher.test(x = substances_int$role, y = substances_int$vaping)$conf.int[2],
+fisher.test(x = substances_int$role, y = substances_int$marijuana)$conf.int[2],
+fisher.test(x = substances_int$role, y = substances_int$alcohol)$conf.int[2],
+fisher.test(x = substances_int$role, y = substances_int$pouches)$conf.int[2]))
+
+int_role <- int_role %>% mutate(substances = c("Cigarettes", "Vaping", "Marijuana", "Alcohol", "Nicotine Pouches"))
+
+int_role %>%
+  mutate(
+    Adj_P = round(p.adjust(pvals, method = "BH"), digits = 3)) %>% 
+  mutate(across(where(is.numeric), \(x) round(x, digits = 3))) %>% select(substances, Adj_P, confint_lower, confint_upper) %>% arrange(Adj_P)
+```
+
+## Substances Found Orally vs Screening Frequency
+
+```{r, echo = FALSE}
+substances_oral <- m_coalesced %>% select(substances_findings, freq_substance_screening, role)
+
+substances_oral <- substances_oral %>%
+  mutate(
+    cigarettes = coalesce(str_detect(substances_findings, regex("Cigarettes", ignore_case = TRUE)), FALSE),
+    vaping = coalesce(str_detect(substances_findings, regex("vaping", ignore_case = TRUE)), FALSE),
+    marijuana = coalesce(str_detect(substances_findings, regex("Marijuana", ignore_case = TRUE)), FALSE),
+    alcohol = coalesce(str_detect(substances_findings, regex("Alcohol", ignore_case = TRUE)), FALSE),
+    pouches = coalesce(str_detect(substances_findings, regex("Nicotine pouches", ignore_case = TRUE)), FALSE)
+  )
+
+substances_oral <- substances_oral %>% filter(substances_findings != "")
+
+oral_sum <- data.frame(pvals = c(
+
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$cigarettes)$p.value,
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$vaping)$p.value,
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$marijuana)$p.value,
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$alcohol)$p.value,
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$pouches)$p.value),
+
+means_yes = c(
+
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$cigarettes)$estimate[1],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$vaping)$estimate[1],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$marijuana)$estimate[1],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$alcohol)$estimate[1],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$pouches)$estimate[1]),
+
+means_no = c(
+
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$cigarettes)$estimate[2],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$vaping)$estimate[2],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$marijuana)$estimate[2],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$alcohol)$estimate[2],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$pouches)$estimate[2]),
+
+confint_lower = c(
+
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$cigarettes)$conf.int[1],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$vaping)$conf.int[1],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$marijuana)$conf.int[1],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$alcohol)$conf.int[1],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$pouches)$conf.int[1]),
+
+confint_upper = c(
+
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$cigarettes)$conf.int[2],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$vaping)$conf.int[2],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$marijuana)$conf.int[2],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$alcohol)$conf.int[2],
+t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$pouches)$conf.int[2]))
+
+oral_sum <- oral_sum %>% mutate(substances = c("Cigarettes", "Vaping", "Marijuana", "Alcohol", "Nicotine Pouches"))
+
+oral_sum %>%
+  mutate(across(where(is.numeric), \(x) round(x, digits = 3)))
+```
+
+## Substances Found Orally vs Role 
+
+```{r, echo = FALSE}
+oral_role <- data.frame(pvals = c(
+
+fisher.test(x = substances_oral$role, y = substances_oral$cigarettes)$p.value,
+fisher.test(x = substances_oral$role, y = substances_oral$vaping)$p.value,
+fisher.test(x = substances_oral$role, y = substances_oral$marijuana)$p.value,
+fisher.test(x = substances_oral$role, y = substances_oral$alcohol)$p.value,
+fisher.test(x = substances_oral$role, y = substances_oral$pouches)$p.value),
+
+confint_lower = c(
+
+fisher.test(x = substances_oral$role, y = substances_oral$cigarettes)$conf.int[1],
+fisher.test(x = substances_oral$role, y = substances_oral$vaping)$conf.int[1],
+fisher.test(x = substances_oral$role, y = substances_oral$marijuana)$conf.int[1],
+fisher.test(x = substances_oral$role, y = substances_oral$alcohol)$conf.int[1],
+fisher.test(x = substances_oral$role, y = substances_oral$pouches)$conf.int[1]),
+
+confint_upper = c(
+
+fisher.test(x = substances_oral$role, y = substances_oral$cigarettes)$conf.int[2],
+fisher.test(x = substances_oral$role, y = substances_oral$vaping)$conf.int[2],
+fisher.test(x = substances_oral$role, y = substances_oral$marijuana)$conf.int[2],
+fisher.test(x = substances_oral$role, y = substances_oral$alcohol)$conf.int[2],
+fisher.test(x = substances_oral$role, y = substances_oral$pouches)$conf.int[2]))
+
+oral_role <- oral_role %>% mutate(substances = c("Cigarettes", "Vaping", "Marijuana", "Alcohol", "Nicotine Pouches"))
+
+oral_role %>%
+  mutate(
+    Adj_P = round(p.adjust(pvals, method = "BH"), digits = 3)) %>% 
+  mutate(across(where(is.numeric), \(x) round(x, digits = 3))) %>% select(substances, Adj_P, confint_lower, confint_upper) %>% arrange(Adj_P)
+```
+# Cronbach's Alpha Analysis (Q8 comfort score vs Q3 years in practice (dentists only))
+
+We can see that the Cronbach's Alpha score for question 8 is ~0.93, showing high internal consistency, which means the question is fit to create a composite score. We now compare this composite comfort score to question 3, about dentist's years in practice, using an ANOVA test due to the amount of categorical responses to the question 3. The ANOVA summary tells us that the variable of years in practice is significant in predicting the composite score for dentists, with a p-value of 0.0303. This means that there is a significant association between the amount of years of experience a dentist has and their comfort levels in implementing various techniques in their dentistry. 
+
+```{r, echo = FALSE}
+Q8_cronbach <- m_coalesced %>% filter(role == "Dentist") %>% select("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
+ "comf_counseling"  ,          "comf_communicating"     ,    "comf_know_guidelines", "years_practice"
+ ) %>% mutate(across(c("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
+ "comf_counseling"  ,          "comf_communicating"     ,    "comf_know_guidelines", "years_practice"), as.numeric))
+
+df_cronbach <- data.frame(Groups = c("Q8"), Alpha = c(
+  as.numeric(psych::alpha(Q8_cronbach[,c("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
+ "comf_counseling"  ,          "comf_communicating"     ,    "comf_know_guidelines")] %>% drop_na())$total[1])))
+
+df_cronbach
+```
+
+```{r, echo = FALSE}
+Q8_cronbach <- Q8_cronbach %>% 
+  mutate(comp_score = comf_rec_cigarettes +       comf_rec_vaping      +     comf_rec_marijuana +         comf_rec_alcohol   +      comf_rec_nic_pouch   +      comf_dif_substance  +       comf_id_lesions +           comf_det_biopsy  +  
+ comf_counseling  +        comf_communicating     +    comf_know_guidelines)
+
+summary(aov(comp_score ~ years_practice, data = Q8_cronbach))
+plot(aov(comp_score ~ years_practice, data = Q8_cronbach))
+```
 
 # Logistic Regression 
 
