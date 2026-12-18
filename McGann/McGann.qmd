@@ -4,7 +4,7 @@ author:
   - "Jack Dumanski and Gregory J. Matthews"
   - "Center for Data Science and Consulting"
   - "Loyola University Chicago"
-date: "December 16, 2026"
+date: "December 18, 2026"
 editor: visual
 format: 
   pdf:
@@ -16,18 +16,23 @@ format:
 
 # Summary
 
-In this report, we began by looking for statistically significant differences between groups (*i.e.* dentists and residents). We examined comfort levels, clinical practices, knowledge, and quiz results. We then looked at the residency program for each respondent (current and past residents) to see if that informed differences in responses, and then within practicing dentists, analyzed whether tenure in their practice contributed to differences in their responses. Finally, additional analysis questions were conducted to find out how familiarity with guidelines contributed to findings of substance use in practice, and other comparisons along those lines.\
-All hypothesis tests were conducted using a Fisher exact test at the $\alpha$ = 0.05 significance level. Each family of tests was adjusted for multiple hypothesis testing using the Benjamini- Hochberg (BH) adjustment to control the false discover rate (FDR) at 0.05. After adjustment, we found that 1 out of the 16 tests in the comfort and clinical practice analysis was significant. No other statistically significant results were found in any of the knowledge, quiz, or environment groups. Additionally, no significant results were found in the dentist practice analysis, though several results were significant prior to adjustment. Finally, 17 of the 18 tests performed in the additional analysis section were found to be significant even after adjusting with BH.
+In this report, we began by looking for statistically significant differences between groups (*i.e.* dentists and residents). We examined comfort levels, clinical practices, knowledge, and quiz results. We then looked at the residency program for each respondent (current and past residents) to see if that informed differences in responses, and then within practicing dentists, analyzed whether tenure in their practice contributed to differences in their responses. Finally, additional analysis questions were conducted to find out how familiarity with guidelines contributed to findings of substance use in practice, and other comparisons along those lines. Separately, we looked at which substances residents and directors were able to identify, as well as if there was an association between substance identified and frequency of substance screening. Then, we looked at creating a composite comfort score for Q8 using Cronbach's $\alpha$ and comparing the composite score to years in practice (only for practicing dentists). We finally created a linear regression model to analyze a relationship between screening frequency, knowledge of AAPD guidelines, and role.\ 
 
-All hypothesis test results are reported in the significant findings section, and their significance before and after the B-H adjustment is presented.
+Each family of tests was adjusted for multiple hypothesis testing using the Benjamini- Hochberg (BH) adjustment to control the false discover rate (FDR) at 0.05. In each section of analysis, we reported necessary p-values, confidence intervals, estimates, correlations to fit the tests used in each family.
 
 # Methods
 
-We tested for associations between questions and differences in proportions across groups (residents vs directors) using Fisher exact tests. Low p-value's indicate significant results. We adjusted for multiple hypothesis testing via the Benjamini-Hochberg (BH) procedure to control false discovery rate (FDR) at 0.05.
+We tested for associations between questions and differences in proportions across groups (residents vs directors) by treating each variable on a likert scale (when applicable), t-tests for differences in means. In some cases, like the quiz comparisons, we used Fisher's exact test because the quiz responses were unable to be treated on a likert scale, therefore needing a table-based test. Low p-values indicate significant results.
 
-For questions with multiple parts, we split them into individual questions (e.g. 8a, 8b, 8c...) to see if there were specific responses that were influenced by the grouping variable in question, which was the role (being a resident/director) in the case of cross-comparison, or information like program, experience, etc.
+For environment and dentist/practice sections, we used ANOVA tests because the response variable had more than just binary response categories. 
 
-Finally we present data visualizations to summarize the results. Interesting plots and findings were placed in the "significant findings" section with all plots appearing in are in the Appendix.
+In the additional analysis section, we used Spearman correlation tests because both the predictor & response variables were on a numeric scales, so we gauged the strength of correlation between them.
+
+When looking directly at Q11 on identifying substances in patients, we conducted Fisher's exact tests (for role) and t-tests (for screening frequency) to see whether there was an association between identifying each substance (Yes/No), role, and screening frequency. 
+
+Finally, we created a linear regression model to attempt to predict screening frequency by role and knowledge of AAPD guideline variables.
+
+When applicable, we included visualizations demonstrating the differences in groups as well as plots that informed the ability to use the tests. All necessary estimates of each test were reported in the analysis. 
 
 ```{r, echo = FALSE, message = FALSE}
 library(psych)
@@ -37,6 +42,7 @@ library(zoo)
 library(stringr)
 library(gt)
 library(table1)
+library(kableExtra)
 set.seed(1)
 ```
 
@@ -238,9 +244,14 @@ tab1_dir1 <- table1(form_dir1 , data = m_dir_coalesced[,c(1:4,6)])
 table1::t1kable(tab1_dir1)  %>%
   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 
-form_dir2 <- reformulate(colnames(m_dir_coalesced[,8:16]))
-tab1_dir2 <- table1(form_dir2 , data = m_dir_coalesced[,c(8:16)])
+form_dir2 <- reformulate(colnames(m_dir_coalesced[,8:13]))
+tab1_dir2 <- table1(form_dir2 , data = m_dir_coalesced[,c(8:13)])
 table1::t1kable(tab1_dir2)  %>%
+kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+
+form_dirx <- reformulate(colnames(m_dir_coalesced[,14:16]))
+tab1_dirx <- table1(form_dirx , data = m_dir_coalesced[,c(14:16)])
+table1::t1kable(tab1_dirx)  %>%
 kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 
 form_dir3 <- reformulate(colnames(m_dir_coalesced[,c(17:21,24:25),]))
@@ -257,14 +268,19 @@ table1::t1kable(tab1_dir4)  %>%
 # Table 1 --- Residents 
 
 ```{r, echo = FALSE}
-form_res1 <- reformulate(paste0(colnames(m_res_coalesced)[c(1:4,6)]))
-tab1_res1 <- table1(form_res1 , data = m_res_coalesced[,c(1:4,6)])
+form_res1 <- reformulate(paste0(colnames(m_res_coalesced)[c(1:4,6,8)]))
+tab1_res1 <- table1(form_res1 , data = m_res_coalesced[,c(1:4,6,8)])
 table1::t1kable(tab1_res1)  %>%
   kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 
-form_res2 <- reformulate(colnames(m_res_coalesced[,8:16]))
-tab1_res2 <- table1(form_res2 , data = m_res_coalesced[,c(8:16)])
+form_res2 <- reformulate(colnames(m_res_coalesced[,9:12]))
+tab1_res2 <- table1(form_res2 , data = m_res_coalesced[,c(9:12)])
 table1::t1kable(tab1_res2)  %>%
+kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
+
+form_resx <- reformulate(colnames(m_res_coalesced[,13:16]))
+tab1_resx <- table1(form_resx , data = m_res_coalesced[,c(13:16)])
+table1::t1kable(tab1_resx)  %>%
 kableExtra::column_spec(1, width = "10cm") %>%  kableExtra::column_spec(2, width = "2cm")
 
 form_res3 <- reformulate(colnames(m_res_coalesced[,c(17:21,24:25)]))
@@ -408,7 +424,7 @@ cross_validation_analysis <- function(question1, question2, data){
 
 None of the comparisons for resident and dentist comfort levels were found to be significant at an adjusted significance level of 0.05. 
 
-```{r resident-dentist-comfort, echo = FALSE}
+```{r resident-dentist-comfort, echo = FALSE, warning = FALSE}
 #Convert to likert scale.
 m_coalesced_numeric <- m_coalesced
 m_coalesced_numeric[,c("comf_rec_cigarettes", "comf_rec_vaping", "comf_rec_marijuana", "comf_rec_alcohol", "comf_rec_nic_pouch", "comf_dif_substance", "comf_id_lesions", "comf_det_biopsy", "comf_counseling", "comf_communicating", "comf_know_guidelines", "age_begin_screening", "age_provide_guidance", "aapd_know_policies", "aapd_begin_guidance", "aapd_consider_lesions","freq_substance_screening",
@@ -456,11 +472,7 @@ comfort_results %>% select(Question1, Question2, Test, mean_dir, mean_res, CI_di
 
 ### Resident/Dentist Clinical Practice Knowledge 
 
-- Q9: Screening and counseling frequency
-
-- Q10: Age at which screening/counseling begins
-  
-- Q11: Substance identified in patients
+Here, we compare dentist and resident's responses to questions on the substance screening frequency, the age they begin screening patients for substances, and the age they begin to provide guidance for patients' substance use. We can see that the only significant comparison was on screening frequency, in which directors have a much higher mean response to the question, meaning they screen patients for substance use more often, on average. This can be shown with the plot below in which residents answer "rarely" most often, compared to directors responding "often" most often. No resident answered "always", whereas this was a common response for directors. The adjusted p-values and confidence intervals are listed below. 
 
 ```{r, echo = FALSE}
 qref = c("freq_substance_screening" ,  "age_begin_screening",        "age_provide_guidance")
@@ -525,44 +537,44 @@ m_coalesced %>%
 ```
 
 ```{r, echo = FALSE}
-m_coalesced %>%
-    group_by(role,age_begin_screening) %>%
-    summarize(counts = n(), .groups = "drop") %>%
-    drop_na() %>%
-    group_by(role) %>%
-    mutate(percent = counts / sum(counts) * 100) %>%
-    ungroup() %>% ggplot(aes(x = age_begin_screening, y = percent, fill = age_begin_screening)) + geom_col() + facet_wrap(~role) +  labs(
-      title = "Role vs Age of beginning substance screening",
-      x = NULL,
-      y = "Percent of responses"
-    ) +
-    theme(
-      axis.text.x = element_blank(),
-      axis.ticks.x = element_blank()
-    )
-
-m_coalesced %>%
-    group_by(role,age_provide_guidance) %>%
-    summarize(counts = n(), .groups = "drop") %>%
-    drop_na() %>%
-    group_by(role) %>%
-    mutate(percent = counts / sum(counts) * 100) %>%
-    ungroup() %>% ggplot(aes(x = age_provide_guidance, y = percent, fill = age_provide_guidance)) + geom_col() + facet_wrap(~role) +  labs(
-      title = "Role vs Age of beginning to provide counseling",
-      x = NULL,
-      y = "Percent of responses"
-    ) +
-    theme(
-      axis.text.x = element_blank(),
-      axis.ticks.x = element_blank()
-    )
+# m_coalesced %>%
+#     group_by(role,age_begin_screening) %>%
+#     summarize(counts = n(), .groups = "drop") %>%
+#     drop_na() %>%
+#     group_by(role) %>%
+#     mutate(percent = counts / sum(counts) * 100) %>%
+#     ungroup() %>% ggplot(aes(x = age_begin_screening, y = percent, fill = age_begin_screening)) + geom_col() + facet_wrap(~role) +  labs(
+#       title = "Role vs Age of beginning substance screening",
+#       x = NULL,
+#       y = "Percent of responses"
+#     ) +
+#     theme(
+#       axis.text.x = element_blank(),
+#       axis.ticks.x = element_blank()
+#     )
+# 
+# m_coalesced %>%
+#     group_by(role,age_provide_guidance) %>%
+#     summarize(counts = n(), .groups = "drop") %>%
+#     drop_na() %>%
+#     group_by(role) %>%
+#     mutate(percent = counts / sum(counts) * 100) %>%
+#     ungroup() %>% ggplot(aes(x = age_provide_guidance, y = percent, fill = age_provide_guidance)) + geom_col() + facet_wrap(~role) +  labs(
+#       title = "Role vs Age of beginning to provide counseling",
+#       x = NULL,
+#       y = "Percent of responses"
+#     ) +
+#     theme(
+#       axis.text.x = element_blank(),
+#       axis.ticks.x = element_blank()
+#     )
 ```
 
 ## Resident/Dentist AAPD Guideline Knowledge Analysis
 
 Note: A p-value of 0 is a product of rounding. In actuality, the value is very low, but not zero. 
 
-We can see that there is a significant difference in director's and resident's understanding of AAPS guidelines about how many weeks a persistent oral lesion should be considered for biopsy following removal of local irritants. The mean for directors responses to this question were 0.6 greater than residents, showing that directors on average believed there should be more time before considering biopsy.    
+We can see that there is a significant difference in director's and resident's understanding of AAPD guidelines about how many weeks a persistent oral lesion should be considered for biopsy following removal of local irritants. The mean for directors responses to this question were 0.6 greater than residents, showing that directors on average believed there should be more time before considering biopsy.    
 
 ```{r resident-dentist-knowledge, echo = FALSE}
 knowledge_dic <- data.frame(
@@ -647,7 +659,7 @@ quiz_results %>% select(Question1, Question2, Test, mean_dir, mean_res, CI_diff,
 
 ## Environment Analysis
 
-In this section, we conducted ANOVA tests because the grouping variable (program type) had more than two response categories, unlike previous analysis with the role variable, which had exactly two. We cannot get a confidence interval for these tests, but we can get a p-value which tells us whether the grouping variable is significant in predicting the response variable. Out of the 17 comparisons, none were found to be significant after adjusting for multiple hypothesis testing. 
+In this section, we conducted ANOVA tests because the grouping variable (program type) had more than two response categories, unlike previous analysis with the role variable, which had exactly two. We cannot get a confidence interval for these tests, but we can get a p-value which tells us whether the grouping variable is significant in predicting the response variable. Out of the 17 comparisons, none were found to be significant after adjusting for multiple hypothesis testing. We do not have significant evidence to suggest that program type (environment) has an impact on any of the comfort levels, knowledge of guidelines/policies, frequency of substance screening, or test score. 
 
 ```{r environment, echo = FALSE}
 env_dic <- data.frame(
@@ -690,10 +702,15 @@ env_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
 
 ## Dentist/Practice Analysis
 
-Similarly, we used ANOVA tests for all but two comparisons due to the grouping variable (years in practice) having more than 2 response categories. Only Q11 (substance findings) was conducted with a Fisher's exact test due to the response variable (substances identified) having more than two response categories, therefore needing a larger table-based method to find differences. 3 of the 20 tests performed here were found to be statistically significant after adjusting for multiple hypothesis testing: 
-- Comfortability in Recognizing oral soft-tissue changes associated with electronic nicotine delivery systems (ENDS/vaping) in adolescents
-- Quiz score 
-- Frequency of screening for substances
+Similarly, we used ANOVA tests for all but two comparisons due to the grouping variable (years in practice) having more than 2 response categories. 3 of the 18 tests performed here were found to be statistically significant after adjusting for multiple hypothesis testing: 
+
+Comfortability in Recognizing oral soft-tissue changes associated with electronic nicotine delivery systems (ENDS/vaping) in adolescents
+
+Quiz score 
+
+Frequency of screening for substances
+
+The tables each question's comparisons are reported below to show the association. Vaping + screening frequency seem to trend towards more experience leading to higher comfortability + higher screening frequency, but quiz score may have a slight inverse relationship. 
 
 ```{r, echo = FALSE}
 dentists <- m_coalesced_numeric %>%
@@ -738,14 +755,28 @@ prac_results <- prac_results %>%
 
 prac_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
 
-# TukeyHSD(aov(score ~ years_practice, data = dentists))
+t1 <- table(dentists$years_practice, dentists$comf_rec_vaping)
+
+print("Dentist Years Practice vs Comfortability in Recognizing Vaping table")
+
+t1
+
+t2 <- table(dentists$years_practice, dentists$freq_substance_screening)
+
+print("Dentist Years Practice vs Substance Screening Frequency table")
+
+t2
+
+t3 <- table(dentists$years_practice, dentists$score)
+
+print("Dentist Years Practice vs Quiz Score table")
+
+t3
 ```
 
 ## Additional Analysis
 
-** DO SPEARMAN HERE ** 
-
-Nearly all comparisons tested in this group were found to be significant even after adjusting for multiple hypothesis testing.
+All of the additional analysis comparisons reported to be significant after adjusting the p-values. A Spearman's correlation test was conducted due to the predictor and response variables being numeric. The p-values and correlation are reported below, arranged by decreasing magnitude of correlation. The strongest trends in correlation were comfortability in knowing AAPD guidelines on substance use (0.6197), showing that more comfort in knowing the substance policies leads to more actual knowledge of policies specifically regarding substance misuse, and age of providing guidance (-0.532), showing that the earlier (age-wise) someone screens a patient for substance use, the more they know AAPD policies. Again, all of the comparisons were significant, but some had a stronger correlation than others. 
 
 ```{r aditional-analysis, echo = FALSE}
 addt_dic <- data.frame(
@@ -760,37 +791,51 @@ addt_results <- data.frame(
   Question1 = character(),
   Question2 = character(),
   P_value = numeric(),
-  Test = character(),
-  mean_dir = numeric(),
-  mean_res = numeric(),
-  CI_diff = character()
+  Correlation = numeric(),
+  Test = character()
 )
 
 for (i in seq_len(nrow(addt_dic))) {
-  addt_results[i, ] <- cross_validation_analysis(
-    question1 = addt_dic[,1][i],
-    question2 = addt_dic[,2][i],
-    data = m_coalesced_numeric
+
+  q1 <- addt_dic$q_ref[i]
+  q2 <- addt_dic$q_group[i]
+  x <- m_coalesced_numeric[[q1]]
+  y <- m_coalesced_numeric[[q2]]
+  
+  complete <- complete.cases(x, y)
+
+  test_result <- cor.test(
+    x[complete],
+    y[complete],
+    method = "spearman",
+    exact = FALSE
+  )
+
+  addt_results[i, ] <- list(
+    Question1 = q1,
+    Question2 = q2,
+    P_value = test_result$p.value,
+    Correlation = unname(test_result$estimate),
+    Test = "Spearman"
   )
 }
 
 addt_results <- addt_results %>%
   mutate(
-    Adj_P = round(p.adjust(P_value, method = "BH"), digits = 4),
-    Sig_Adj = Adj_P <= 0.05,
-    Question1 = addt_dic[,1],
-    Question2 = addt_dic[,2]
+    P_value = round(P_value, 4),
+    Correlation = round(Correlation, 4),
+    Adj_P = round(p.adjust(P_value, method = "BH"), 4),
+    Sig_Adj = Adj_P <= 0.05
   ) %>%
-  arrange(Adj_P)
+  arrange(desc(abs(Correlation)))
 
-addt_results %>% select(Question1, Question2, Test, Adj_P, Sig_Adj)
+addt_results %>%
+  select(Question1, Question2, Test, Correlation, Adj_P)
 ```
-
-Tests that were found to be significant were:
 
 # Question 11 Analysis: Substance findings by interview and orally
 
-Due to the nature of Q11 being a select-all-that-apply question, we had to treat it separately from other questions. For both parts of the question (substances found through interview and orally), we needed to analyze each substance independently from another as there were far too many combinations of substances from responses to make coherent conclusions. We will primarily compare each substance to the screening frequency as well as the role (resident vs dentist). 
+Due to the nature of Q11 being a select-all-that-apply question, we had to treat it separately from other questions. For both parts of the question (substances found through interview and orally), we needed to analyze each substance independently from another as there were far too many combinations of substances from responses to make coherent conclusions on overall response trends. We will primarily compare each substance to the screening frequency as well as the role (resident vs dentist). 
 
 We can see that for both interview and oral routes of finding substances, there was a majorly significant difference in who identified every substance based on the frequency of screening patients for substance use. All of the p-values (which round to 0, but are in reality extremely small), means of each group (yes = identified the substance), and confidence intervals for the t-tests are reported in the tables below. 
 
@@ -954,7 +999,9 @@ t.test(as.numeric(substances_oral$freq_substance_screening), substances_oral$pou
 oral_sum <- oral_sum %>% mutate(substances = c("Cigarettes", "Vaping", "Marijuana", "Alcohol", "Nicotine Pouches"))
 
 oral_sum %>%
-  mutate(across(where(is.numeric), \(x) round(x, digits = 3)))
+  mutate(
+    Adj_P = round(p.adjust(pvals, method = "BH"), digits = 3)) %>% 
+  mutate(across(where(is.numeric), \(x) round(x, digits = 3))) %>% select(substances, Adj_P, means_yes, means_no, confint_lower, confint_upper)
 ```
 
 ## Substances Found Orally vs Role 
@@ -991,9 +1038,10 @@ oral_role %>%
     Adj_P = round(p.adjust(pvals, method = "BH"), digits = 3)) %>% 
   mutate(across(where(is.numeric), \(x) round(x, digits = 3))) %>% select(substances, Adj_P, confint_lower, confint_upper) %>% arrange(Adj_P)
 ```
+
 # Cronbach's Alpha Analysis (Q8 comfort score vs Q3 years in practice (dentists only))
 
-We can see that the Cronbach's Alpha score for question 8 is ~0.93, showing high internal consistency, which means the question is fit to create a composite score. We now compare this composite comfort score to question 3, about dentist's years in practice, using an ANOVA test due to the amount of categorical responses to the question 3. The ANOVA summary tells us that the variable of years in practice is significant in predicting the composite score for dentists, with a p-value of 0.0303. This means that there is a significant association between the amount of years of experience a dentist has and their comfort levels in implementing various techniques in their dentistry. 
+We can see that the Cronbach's Alpha score for question 8 is ~0.93, showing high internal consistency, which means the question is fit to create a composite score. We now compare this composite comfort score to question 3, about dentist's years in practice, using an ANOVA test due to the amount of categorical responses to the question 3. The ANOVA summary tells us that the variable of years in practice is significant in predicting the composite score for dentists, with a p-value of 0.005. This means that there is a significant association between the amount of years of experience a dentist has and their comfort levels in implementing various techniques in their dentistry. The below plots also show the conditions for conducting the ANOVA, which are homoskedasticity, normal distribution, and independence, all of which are met. 
 
 ```{r, echo = FALSE}
 Q8_cronbach <- m_coalesced %>% filter(role == "Dentist") %>% select("comf_rec_cigarettes" ,       "comf_rec_vaping"      ,      "comf_rec_marijuana",         "comf_rec_alcohol"   ,        "comf_rec_nic_pouch"   ,      "comf_dif_substance"  ,       "comf_id_lesions" ,           "comf_det_biopsy"      ,     
@@ -1017,20 +1065,56 @@ summary(aov(comp_score ~ years_practice, data = Q8_cronbach))
 plot(aov(comp_score ~ years_practice, data = Q8_cronbach))
 ```
 
-# Logistic Regression 
+# Linear Regression 
 
-We created a logistic regression model to determine whether familiarity with AAPD guidelines (Q12) and resident versus practicing dentist status are independently associated with screening frequency (Q9).
+We created a linear regression model to determine whether familiarity with AAPD guidelines (Q12) and resident versus practicing dentist status are independently associated with screening frequency (Q9). Linear regression is necessary because the response varible (screening frequency) is not binary. 
 
-```{r, echo = FALSE}
-library(emmeans)
+We can see that both variables are significant: resident (with a negative estimate), and AAPD familiarity. For the role variable, the estimate was -0.681, meaning that a resident is estimated to screen 0.68 less frequently than a director (where frequency is on a 5-point likert scale). For policy familiarity, we can see that the estimate is 0.631, showing that a respondent with a unit increase in policy knowledge (the difference between likert response levels of policy knowledge) correlates to a 0.631 more frequent substance screening response. 
 
-m_coalesced$freq_substance_screening <- as.numeric(m_coalesced$freq_substance_screening)
+To generalize these points, residents tend to screen patients less frequently than directors, and any respondent with more knowledge of AAPD policies tends to screen patients more frequently than someone with less knowledge of policies. 
 
-cleft_glm <- glm(freq_substance_screening ~ role + aapd_know_policies, data = m_coalesced)
+When considering an interaction effect, the only significant predictor was policy knowledge. Both the interaction effect and role predictors were insignificant.
 
-summary(cleft_glm)
+```{r, echo = FALSE, message = FALSE}
+library(tinytable)
+library(modelsummary)
 
-cleft_glm_int <- glm(freq_substance_screening ~ role + aapd_know_policies + role * aapd_know_policies, data = m_coalesced)
+cleft_glm <- lm(freq_substance_screening ~ role + aapd_know_policies, data = m_coalesced_numeric)
 
-summary(cleft_glm_int)
+cleft_lm_int <- lm(freq_substance_screening ~ role + aapd_know_policies + role * aapd_know_policies, data = m_coalesced_numeric)
+
+# summary(cleft_lm_int)
+# 
+# summary(cleft_glm)
+
+modelsummary(models = list(cleft_glm),
+             stars = T,
+             gof_omit = ".",
+  shape = term ~ model + statistic,
+  coef_map = c("(Intercept)" = "Intercept",
+               "roleResident"  = "Resident",
+            "aapd_know_policies" = "AAPD policy familiarity"
+                 ), 
+  title = "Linear Regression Summary: Predicting Frequency of Substance Screening"
+             ) %>% style_tt(
+    align = "c",
+    fontsize = 0.9,
+    bootstrap_class = "table caption-top"
+  )
+
+modelsummary(models = list(cleft_lm_int),
+             stars = T,
+             gof_omit = ".",
+  shape = term ~ model + statistic,
+  coef_map = c("(Intercept)" = "Intercept",
+               "roleResident"  = "Resident",
+            "aapd_know_policies" = "AAPD policy familiarity",
+            "roleResident:aapd_know_policies" = "Resident & Policy Knowledge Interaction"
+                 ), 
+  title = "Logistic Regression Summary: Predicting Frequency of Substance Screening with interaction effect"
+             ) %>% style_tt(
+    align = "c",
+    fontsize = 0.9,
+    bootstrap_class = "table caption-top"
+  )
 ```
